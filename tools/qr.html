@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>QR-Codes – Pingu-Rallye</title>
+<link rel="icon" href="data:,">
+<style>
+  body { font-family: system-ui, sans-serif; margin: 24px; color: #14213d; }
+  .steuerung { margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .steuerung input { font: inherit; padding: 6px 10px; width: min(520px, 90vw); }
+  .steuerung button { font: inherit; padding: 6px 16px; }
+  .codes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .code {
+    border: 2px dashed #9aa5b8;
+    border-radius: 16px;
+    padding: 16px;
+    text-align: center;
+    break-inside: avoid;
+  }
+  .code h2 { margin: 0 0 4px; font-size: 22px; }
+  .code .ort { color: #4a5875; font-size: 14px; margin-bottom: 8px; }
+  .code svg { width: 7cm; height: 7cm; }
+  .code a { display: block; font-size: 11px; color: #4a5875; word-break: break-all; margin-top: 6px; }
+  @media print {
+    body { margin: 0; }
+    .steuerung { display: none; }
+    .codes { gap: 0.6cm; }
+    .code:nth-child(4n + 1) { break-before: page; }
+    .code:first-child { break-before: auto; }
+  }
+</style>
+</head>
+<body>
+<div class="steuerung">
+  <label for="basis">Adresse der Seite:</label>
+  <input id="basis">
+  <button type="button" onclick="zeichnen()">Aktualisieren</button>
+  <button type="button" onclick="window.print()">Drucken</button>
+</div>
+<div class="codes" id="codes"></div>
+
+<script src="lib/qrcode.js"></script>
+<script>
+  // Gleiche Reihenfolge wie in sw.js
+  var SEITEN = [
+    ["schneeflocke", "Hinweis 1", "Start"],
+    ["eiszapfen", "Rätsel 2", "Glöcknerhaus / Bücherei"],
+    ["eisscholle", "Rätsel 3", "Ortsausgang Feld Süden"],
+    ["polarlicht", "Rätsel 4", "Bank unten"],
+    ["iglu", "Rätsel 5", "T-Kreuzung"],
+    ["schlitten", "Rätsel 6", "Bank oben / Villa Silius"],
+    ["fischfang", "Rätsel 7", "Ortsschild Dienheim"]
+  ];
+
+  var feld = document.getElementById("basis");
+  var hier = new URL("../", location.href).href;
+  feld.value = /^https:/.test(hier) ? hier : "https://timo-riske.github.io/pingu-rallye/";
+
+  function zeichnen() {
+    var basis = feld.value.trim().replace(/\/?$/, "/");
+    document.getElementById("codes").innerHTML = SEITEN.map(function (s) {
+      var url = basis + "r/" + s[0] + "/";
+      var qr = qrcode(0, "M");
+      qr.addData(url);
+      qr.make();
+      return '<div class="code"><h2>' + s[1] + '</h2><div class="ort">' + s[2] + "</div>" +
+        qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true }) +
+        '<a href="' + url + '">' + url + "</a></div>";
+    }).join("");
+  }
+  zeichnen();
+</script>
+</body>
+</html>

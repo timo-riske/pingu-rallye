@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a1430">
+<meta name="robots" content="noindex">
+<title>Pingu-Rallye</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body data-raetsel="2" data-typ="zahl">
+<main>
+  <header class="kopf">
+    <div class="pingu"></div>
+    <div class="blase">
+      <h1 data-text="titel">Pingu-Rallye</h1>
+      <div data-text="frage"><p>Einen Moment …</p></div>
+    </div>
+  </header>
+  <section class="aufgabe">
+    <div class="kalender">
+      <h2>Dezember 2026</h2>
+      <div class="kalender-raster" id="kalender"></div>
+      <div class="kalender-legende">
+        <span class="l-feiertag">Feiertag</span>
+        <span class="l-zu">Bücherei geschlossen</span>
+      </div>
+    </div>
+  </section>
+  <div class="falsch" role="alert" hidden></div>
+  <section class="loesung" hidden>
+    <h2>Euer nächster Hinweis</h2>
+    <div data-text="loesung"></div>
+  </section>
+</main>
+<script>
+  (function () {
+    var besondere = {
+      24: ["zu", "Heiligabend"],
+      25: ["feiertag", "1. Feiertag"],
+      26: ["feiertag", "2. Feiertag"],
+      31: ["zu", "Silvester"]
+    };
+    var raster = document.getElementById("kalender");
+    var html = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"].map(function (w) {
+      return '<div class="wt">' + w + "</div>";
+    }).join("");
+    var erster = (new Date(2026, 11, 1).getDay() + 6) % 7; // 0 = Montag
+    for (var i = 0; i < erster; i++) html += "<div></div>";
+    for (var tag = 1; tag <= 31; tag++) {
+      var wochentag = (erster + tag - 1) % 7;
+      var klasse = "tag" + (wochentag >= 5 ? " wochenende" : "");
+      var info = "";
+      if (besondere[tag]) {
+        klasse += " " + besondere[tag][0];
+        info = "<small>" + besondere[tag][1] + "</small>";
+      }
+      html += '<div class="' + klasse + '">' + tag + info + "</div>";
+    }
+    raster.innerHTML = html;
+  })();
+</script>
+<script src="../../assets/rallye.js"></script>
+</body>
+</html>

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a1430">
+<meta name="robots" content="noindex">
+<title>Pingu-Rallye</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body data-raetsel="3" data-typ="eigen">
+<main>
+  <header class="kopf">
+    <div class="pingu"></div>
+    <div class="blase">
+      <h1 data-text="titel">Pingu-Rallye</h1>
+      <div data-text="frage"><p>Einen Moment …</p></div>
+    </div>
+  </header>
+  <section class="aufgabe">
+    <div class="stapel" id="stapel"></div>
+    <div class="ziele" id="ziele"></div>
+    <button type="button" class="knopf haupt aus" id="pruefen">Prüfen</button>
+  </section>
+  <div class="falsch" role="alert" hidden></div>
+  <section class="loesung" hidden>
+    <h2>Euer nächster Hinweis</h2>
+    <div data-text="loesung"></div>
+  </section>
+</main>
+<script src="../../assets/rallye.js"></script>
+<script>
+  (function () {
+    var ARTEN = [
+      { id: "kaiser", name: "Kaiserpinguin", bild: "kaiserpinguin.webp" },
+      { id: "koenig", name: "Königspinguin", bild: "koenigspinguin.webp" },
+      { id: "brille", name: "Brillenpinguin", bild: "brillenpinguin.webp" },
+      { id: "zwerg", name: "Zwergpinguin", bild: "zwergpinguin.webp" }
+    ];
+
+    var stapel = document.getElementById("stapel");
+    var ziele = document.getElementById("ziele");
+    var pruefen = document.getElementById("pruefen");
+    var aufgabe = document.querySelector(".aufgabe");
+    var gewaehlt = null;
+
+    // Ziele (Namensschilder) in fester Reihenfolge
+    ARTEN.forEach(function (a) {
+      var z = document.createElement("div");
+      z.className = "ziel";
+      z.dataset.art = a.id;
+      z.innerHTML = '<div class="name">' + a.name + '</div><div class="platz"></div>';
+      ziele.appendChild(z);
+    });
+
+    // Bilder gemischt – aber nie in derselben Reihenfolge wie die Namen
+    var gemischt;
+    do {
+      gemischt = ARTEN.slice().sort(function () { return Math.random() - 0.5; });
+    } while (gemischt.some(function (a, i) { return a === ARTEN[i]; }));
+    gemischt.forEach(function (a, i) {
+      var b = document.createElement("div");
+      b.className = "bild";
+      b.dataset.art = a.id;
+      b.innerHTML = '<img src="../../assets/img/' + a.bild + '" alt="Pinguin ' + (i + 1) + '" draggable="false">';
+      stapel.appendChild(b);
+      ziehbar(b);
+    });
+
+    function platzVon(ziel) { return ziel.querySelector(".platz"); }
+
+    function bildIn(container) {
+      return container.querySelector(".bild");
+    }
+
+    function ablegen(bild, ziel) {
+      var alterOrt = bild.parentElement;
+      if (ziel === stapel) {
+        stapel.appendChild(bild);
+      } else {
+        var platz = platzVon(ziel);
+        var vorhanden = bildIn(platz);
+        if (vorhanden === bild) return;
+        if (vorhanden) {
+          if (vorhanden.classList.contains("fest")) return;
+          // tauschen: das vorhandene Bild geht dorthin, wo das neue herkam
+          alterOrt.appendChild(vorhanden);
+        }
+        platz.appendChild(bild);
+      }
+      aktualisieren();
+    }
+
+    function waehlen(bild) {
+      if (gewaehlt) gewaehlt.classList.remove("gewaehlt");
+      gewaehlt = bild === gewaehlt ? null : bild;
+      if (gewaehlt) gewaehlt.classList.add("gewaehlt");
+      aufgabe.classList.toggle("waehlbar", !!gewaehlt);
+    }
+
+    function aktualisieren() {
+      waehlen(null);
+      var alleVoll = Array.prototype.every.call(ziele.children, function (z) { return bildIn(z); });
+      pruefen.classList.toggle("aus", !alleVoll);
+    }
+
+    function zielUnter(x, y) {
+      var e = document.elementFromPoint(x, y);
+      if (!e) return null;
+      return e.closest(".ziel") || e.closest(".stapel");
+    }
+
+    // Antippen: erst Bild, dann Name
+    ziele.addEventListener("click", function (e) {
+      var z = e.target.closest(".ziel");
+      if (z && gewaehlt && !e.target.closest(".bild")) ablegen(gewaehlt, z);
+    });
+    stapel.addEventListener("click", function (e) {
+      if (gewaehlt && !e.target.closest(".bild")) ablegen(gewaehlt, stapel);
+    });
+
+    // Ziehen mit Finger oder Maus
+    function ziehbar(bild) {
+      var start = null, geist = null, ueber = null;
+
+      bild.addEventListener("pointerdown", function (e) {
+        if (bild.classList.contains("fest") || Rallye.istGeloest) return;
+        e.preventDefault();
+        try { bild.setPointerCapture(e.pointerId); } catch (err) { /* egal */ }
+        start = { x: e.clientX, y: e.clientY };
+      });
+
+      bild.addEventListener("pointermove", function (e) {
+        if (!start) return;
+        if (!geist) {
+          if (Math.hypot(e.clientX - start.x, e.clientY - start.y) < 8) return;
+          var r = bild.getBoundingClientRect();
+          geist = bild.cloneNode(true);
+          geist.classList.add("geist");
+          geist.classList.remove("gewaehlt");
+          geist.style.width = r.width + "px";
+          geist.style.height = r.height + "px";
+          geist.dataset.dx = start.x - r.left;
+          geist.dataset.dy = start.y - r.top;
+          document.body.appendChild(geist);
+          bild.classList.add("weg");
+        }
+        geist.style.left = e.clientX - geist.dataset.dx + "px";
+        geist.style.top = e.clientY - geist.dataset.dy + "px";
+        var z = zielUnter(e.clientX, e.clientY);
+        if (z !== ueber) {
+          if (ueber) ueber.classList.remove("ueber");
+          ueber = z && z.classList.contains("ziel") ? z : null;
+          if (ueber) ueber.classList.add("ueber");
+        }
+      });
+
+      function ende(e, abbruch) {
+        if (!start) return;
+        start = null;
+        if (geist) {
+          geist.remove();
+          geist = null;
+          bild.classList.remove("weg");
+          if (ueber) ueber.classList.remove("ueber");
+          ueber = null;
+          var z = abbruch ? null : zielUnter(e.clientX, e.clientY);
+          if (z) ablegen(bild, z);
+        } else if (!abbruch) {
+          // nur angetippt
+          waehlen(bild);
+        }
+      }
+      bild.addEventListener("pointerup", function (e) { ende(e, false); });
+      bild.addEventListener("pointercancel", function (e) { ende(e, true); });
+    }
+
+    pruefen.addEventListener("click", function () {
+      if (pruefen.classList.contains("aus")) return;
+      var alleRichtig = true;
+      Array.prototype.forEach.call(ziele.children, function (z) {
+        var b = bildIn(z);
+        if (b && b.dataset.art === z.dataset.art) {
+          z.classList.add("richtig");
+          b.classList.add("fest");
+        } else {
+          alleRichtig = false;
+          if (b) stapel.appendChild(b);
+        }
+      });
+      aktualisieren();
+      if (alleRichtig) {
+        pruefen.hidden = true;
+        Rallye.geloest();
+      } else {
+        Rallye.falsch();
+      }
+    });
+  })();
+</script>
+</body>
+</html>

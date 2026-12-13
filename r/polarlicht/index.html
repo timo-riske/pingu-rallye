@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a1430">
+<meta name="robots" content="noindex">
+<title>Pingu-Rallye</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body data-raetsel="4" data-typ="eigen">
+<main>
+  <header class="kopf">
+    <div class="pingu"></div>
+    <div class="blase">
+      <h1 data-text="titel">Pingu-Rallye</h1>
+      <div data-text="frage"><p>Einen Moment …</p></div>
+    </div>
+  </header>
+  <section class="aufgabe">
+    <div class="karten-rahmen" id="karte"></div>
+    <button type="button" class="knopf haupt aus" id="loesen">Lösen</button>
+  </section>
+  <div class="falsch" role="alert" hidden></div>
+  <section class="loesung" hidden>
+    <h2>Euer nächster Hinweis</h2>
+    <div data-text="loesung"></div>
+  </section>
+</main>
+<script src="../../assets/rallye.js"></script>
+<script>
+  (function () {
+    // Richtige Länder (ISO-Kürzel). Markiert sind außerdem: DE, NO, CA, CN (siehe tools/build_map.py)
+    var RICHTIG = ["ZA", "AQ", "AR", "NZ"];
+
+    var rahmen = document.getElementById("karte");
+    var knopf = document.getElementById("loesen");
+    var auswahl = {};
+
+    function stimmt() {
+      var gewaehlt = Object.keys(auswahl).filter(function (k) { return auswahl[k]; });
+      return gewaehlt.length === RICHTIG.length &&
+        RICHTIG.every(function (k) { return auswahl[k]; });
+    }
+
+    fetch(Rallye.root + "assets/img/weltkarte.svg")
+      .then(function (r) { return r.text(); })
+      .then(function (svg) {
+        rahmen.innerHTML = svg;
+        var karte = rahmen.querySelector("svg");
+        // unsichtbare, dicke Ränder machen kleine Länder (Neuseeland) leichter antippbar
+        karte.querySelectorAll(".markiert").forEach(function (p) {
+          var t = p.cloneNode();
+          t.setAttribute("class", "treffer");
+          karte.insertBefore(t, p);
+        });
+        karte.addEventListener("click", function (e) {
+          var land = e.target.getAttribute("data-land");
+          if (!land || Rallye.istGeloest) return;
+          auswahl[land] = !auswahl[land];
+          karte.querySelectorAll('.markiert[data-land="' + land + '"]').forEach(function (p) {
+            p.classList.toggle("gewaehlt", auswahl[land]);
+          });
+          knopf.classList.toggle("aus", !stimmt());
+          if (stimmt()) document.querySelector(".falsch").hidden = true;
+        });
+      });
+
+    knopf.addEventListener("click", function () {
+      if (stimmt()) {
+        knopf.hidden = true;
+        Rallye.geloest();
+      } else {
+        Rallye.falsch();
+      }
+    });
+  })();
+</script>
+</body>
+</html>
