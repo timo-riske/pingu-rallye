@@ -1,5 +1,8 @@
 """Verkleinert die Pinguinfotos aus data/ nach assets/img/ (WebP, max. 720 px breit).
 
+Die Seite zeigt die Bilder quadratisch. Hochkant-Bilder werden deshalb hier gezielt
+zugeschnitten (ZUSCHNITT, Anteile von Breite/Höhe), damit der Kopf sichtbar bleibt.
+
 Aufruf:  py tools/build_images.py
 """
 from pathlib import Path
@@ -14,8 +17,18 @@ QUELLEN = {
     "zwergpinguin": "be09e91db356e44eae9440e23b7f432b.jpg",
 }
 
+# links, oben, rechts, unten – als Anteil (0..1) des Originalbilds
+ZUSCHNITT = {
+    # Kopf mit orangem Schnabel muss drin sein (wichtigstes Merkmal gegenüber dem Kaiserpinguin)
+    "koenigspinguin": (0.0, 0.02, 1.0, 0.69),
+}
+
 for name, datei in QUELLEN.items():
     bild = Image.open(ROOT / "data" / datei).convert("RGB")
+    if name in ZUSCHNITT:
+        l, o, r, u = ZUSCHNITT[name]
+        w, h = bild.size
+        bild = bild.crop((round(l * w), round(o * h), round(r * w), round(u * h)))
     bild.thumbnail((720, 720))
     ziel = ROOT / "assets" / "img" / f"{name}.webp"
     ziel.parent.mkdir(parents=True, exist_ok=True)

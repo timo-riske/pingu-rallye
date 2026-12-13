@@ -6,6 +6,8 @@ Das hier sind meine Verwandten! Kennt ihr sie?
 
 **Zieht jedes Bild auf den richtigen Namen.** (Ihr könnt auch erst ein Bild antippen und dann den Namen.)
 
+Tipp: Kaiserpinguin und Königspinguin sehen sich sehr ähnlich. Schaut euch den **Schnabel** an – der Königspinguin hat einen **orangen Streifen am Schnabel**!
+
 # falsch
 Ein paar Pinguine haben sich vertauscht. Die richtigen bleiben liegen – versucht es mit den anderen nochmal!
 
