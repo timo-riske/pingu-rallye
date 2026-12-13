@@ -21,14 +21,14 @@
   }
   .code h2 { margin: 0 0 4px; font-size: 22px; }
   .code .ort { color: #4a5875; font-size: 14px; margin-bottom: 8px; }
-  .code svg { width: 7cm; height: 7cm; }
+  .zeile { display: flex; align-items: center; justify-content: center; gap: 0.3cm; }
+  .zeile .pingu svg { width: 3cm; height: auto; display: block; }
+  .zeile .qr svg { width: 5.8cm; height: 5.8cm; display: block; }
   .code a { display: block; font-size: 11px; color: #4a5875; word-break: break-all; margin-top: 6px; }
   @media print {
     body { margin: 0; }
     .steuerung { display: none; }
     .codes { gap: 0.6cm; }
-    .code:nth-child(4n + 1) { break-before: page; }
-    .code:first-child { break-before: auto; }
   }
 </style>
 </head>
@@ -54,6 +54,39 @@
     ["fischfang", "Rätsel 7", "Ortsschild Dienheim"]
   ];
 
+  // Schwarz-weißer Skizzen-Pinguin mit Laterne – Erkennungszeichen der Rallye
+  var PINGU =
+    '<svg viewBox="0 0 120 140" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    // Füße
+    '<path d="M32 128 q8 -7 18 0 q-9 4 -18 0 Z M56 128 q8 -7 18 0 q-9 4 -18 0 Z" fill="#fff" stroke-width="3"/>' +
+    // Körper (Rücken schwarz)
+    '<path d="M52 8 C26 8 16 44 16 78 C16 112 30 128 52 128 C74 128 88 112 88 78 C88 44 78 8 52 8 Z" fill="#000" stroke-width="3.5"/>' +
+    // Flügel
+    '<path d="M19 66 C8 78 6 96 10 108 C16 100 22 90 24 80" fill="#000" stroke-width="3"/>' +
+    '<path d="M85 66 C96 70 102 70 106 64" stroke-width="5"/>' +
+    // Bauch und Gesicht weiß
+    '<path d="M52 46 C34 46 28 76 28 94 C28 116 38 124 52 124 C66 124 76 116 76 94 C76 76 70 46 52 46 Z" fill="#fff" stroke-width="2.5"/>' +
+    '<ellipse cx="42" cy="38" rx="10" ry="12" fill="#fff" stroke-width="2"/>' +
+    '<ellipse cx="62" cy="38" rx="10" ry="12" fill="#fff" stroke-width="2"/>' +
+    '<circle cx="44" cy="40" r="4.5" fill="#000" stroke="none"/><circle cx="60" cy="40" r="4.5" fill="#000" stroke="none"/>' +
+    '<circle cx="45.6" cy="38.4" r="1.4" fill="#fff" stroke="none"/><circle cx="61.6" cy="38.4" r="1.4" fill="#fff" stroke="none"/>' +
+    // Schnabel
+    '<path d="M45 49 Q52 45 59 49 L52 59 Z" fill="#fff" stroke-width="2.5"/>' +
+    // Schal
+    '<path d="M26 62 Q52 74 78 62 L80 71 Q52 83 24 71 Z" fill="#fff" stroke-width="2.5"/>' +
+    '<path d="M64 72 L72 72 L76 94 L67 92 Z" fill="#fff" stroke-width="2.5"/>' +
+    '<path d="M34 68 l4 4 M44 71 l4 4 M54 72 l4 4 M64 70 l4 4" stroke-width="1.5"/>' +
+    // Laterne
+    '<path d="M106 62 L106 74" stroke-width="2.5"/>' +
+    '<circle cx="106" cy="77" r="3.5" stroke-width="2"/>' +
+    '<path d="M95 86 L117 86 L113 81 L99 81 Z" fill="#000" stroke-width="2"/>' +
+    '<rect x="96" y="86" width="20" height="26" rx="3" fill="#fff" stroke-width="3"/>' +
+    '<path d="M106 92 C111 98 110 105 106 108 C102 105 101 98 106 92 Z" stroke-width="2"/>' +
+    '<rect x="93" y="112" width="26" height="5" rx="2" fill="#000" stroke-width="2"/>' +
+    // Lichtstrahlen
+    '<path d="M86 96 l-6 0 M88 84 l-5 -4 M88 108 l-5 4 M120 99 l5 0" stroke-width="2"/>' +
+    '</svg>';
+
   var feld = document.getElementById("basis");
   var hier = new URL("../", location.href).href;
   feld.value = /^https:/.test(hier) ? hier : "https://timo-riske.github.io/pingu-rallye/";
@@ -66,7 +99,8 @@
       qr.addData(url);
       qr.make();
       return '<div class="code"><h2>' + s[1] + '</h2><div class="ort">' + s[2] + "</div>" +
-        qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true }) +
+        '<div class="zeile"><div class="pingu">' + PINGU + '</div><div class="qr">' +
+        qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true }) + "</div></div>" +
         '<a href="' + url + '">' + url + "</a></div>";
     }).join("");
   }
