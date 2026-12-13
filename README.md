@@ -7,7 +7,7 @@ der auf eine Rätselseite führt. Bei richtiger Antwort erscheint der nächste H
 
 | Nr. | Ort | Adresse | Lösung |
 |---|---|---|---|
-| 1 | Start | `r/schneeflocke/` | – (Hinweis steht direkt da) |
+| 1 | Start | `r/schneeflocke/` | Puzzle (3 × 3) |
 | 2 | Glöcknerhaus / Bücherei | `r/eiszapfen/` | 16 |
 | 3 | Ortsausgang Feld Süden | `r/eisscholle/` | Bilder zuordnen |
 | 4 | Bank unten | `r/polarlicht/` | Südafrika, Antarktis, Argentinien, Neuseeland |

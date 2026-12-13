@@ -9,7 +9,7 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../../assets/style.css">
 </head>
-<body data-raetsel="1" data-typ="keine">
+<body data-raetsel="1" data-typ="eigen">
 <main>
   <header class="kopf">
     <div class="pingu"></div>
@@ -18,7 +18,12 @@
       <div data-text="frage"><p>Einen Moment …</p></div>
     </div>
   </header>
-  <section class="aufgabe"></section>
+  <section class="aufgabe">
+    <div class="puzzle">
+      <div class="puzzle-brett" id="brett"></div>
+      <div class="puzzle-teile" id="teile"></div>
+    </div>
+  </section>
   <div class="falsch" role="alert" hidden></div>
   <section class="loesung" hidden>
     <h2>Euer erster Hinweis</h2>
@@ -26,5 +31,143 @@
   </section>
 </main>
 <script src="../../assets/rallye.js"></script>
+<script>
+  (function () {
+    var SPALTEN = 3, ZEILEN = 3;
+    var BILD = "../../assets/img/puzzle.webp";
+
+    var brett = document.getElementById("brett");
+    var ablage = document.getElementById("teile");
+    var aufgabe = document.querySelector(".aufgabe");
+    var anzahl = SPALTEN * ZEILEN;
+    var gewaehlt = null;
+
+    brett.style.gridTemplateColumns = "repeat(" + SPALTEN + ", 1fr)";
+    brett.style.gridTemplateRows = "repeat(" + ZEILEN + ", 1fr)";
+
+    function teilBild(el, nr) {
+      var s = nr % SPALTEN, z = Math.floor(nr / SPALTEN);
+      el.style.backgroundImage = "url(" + BILD + ")";
+      el.style.backgroundSize = SPALTEN * 100 + "% " + ZEILEN * 100 + "%";
+      el.style.backgroundPosition =
+        (SPALTEN > 1 ? s / (SPALTEN - 1) * 100 : 0) + "% " +
+        (ZEILEN > 1 ? z / (ZEILEN - 1) * 100 : 0) + "%";
+    }
+
+    // Plätze auf dem Brett
+    for (var i = 0; i < anzahl; i++) {
+      var p = document.createElement("div");
+      p.className = "puzzle-platz";
+      p.dataset.nr = i;
+      brett.appendChild(p);
+    }
+
+    // Teile gemischt in die Ablage
+    var reihenfolge = [];
+    for (i = 0; i < anzahl; i++) reihenfolge.push(i);
+    for (i = anzahl - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = reihenfolge[i]; reihenfolge[i] = reihenfolge[j]; reihenfolge[j] = tmp;
+    }
+    reihenfolge.forEach(function (nr) {
+      var t = document.createElement("div");
+      t.className = "puzzle-teil";
+      t.dataset.nr = nr;
+      teilBild(t, nr);
+      ablage.appendChild(t);
+      ziehbar(t);
+    });
+
+    function wackeln(t) {
+      t.classList.remove("wackeln");
+      void t.offsetWidth;
+      t.classList.add("wackeln");
+    }
+
+    function waehlen(t) {
+      if (gewaehlt) gewaehlt.classList.remove("gewaehlt");
+      gewaehlt = t && t !== gewaehlt ? t : null;
+      if (gewaehlt) gewaehlt.classList.add("gewaehlt");
+      aufgabe.classList.toggle("waehlbar", !!gewaehlt);
+    }
+
+    // Teil auf Platz legen – klappt nur am richtigen Platz
+    function versuchen(t, platz) {
+      if (!platz || platz.firstChild) return false;
+      if (platz.dataset.nr !== t.dataset.nr) {
+        wackeln(t);
+        return false;
+      }
+      waehlen(null);
+      t.classList.add("fest");
+      platz.appendChild(t);
+      if (brett.querySelectorAll(".puzzle-teil").length === anzahl) {
+        brett.classList.add("komplett");
+        setTimeout(function () { Rallye.geloest(); }, 400);
+      }
+      return true;
+    }
+
+    brett.addEventListener("click", function (e) {
+      var platz = e.target.closest(".puzzle-platz");
+      if (gewaehlt && platz && !platz.firstChild) versuchen(gewaehlt, platz);
+    });
+
+    function ziehbar(t) {
+      var start = null, geist = null, ueber = null;
+
+      t.addEventListener("pointerdown", function (e) {
+        if (t.classList.contains("fest")) return;
+        e.preventDefault();
+        try { t.setPointerCapture(e.pointerId); } catch (err) { /* egal */ }
+        start = { x: e.clientX, y: e.clientY };
+      });
+
+      t.addEventListener("pointermove", function (e) {
+        if (!start) return;
+        if (!geist) {
+          if (Math.hypot(e.clientX - start.x, e.clientY - start.y) < 8) return;
+          // Geist in Brett-Größe, damit man sieht, wie es passt
+          var platz = brett.querySelector(".puzzle-platz").getBoundingClientRect();
+          geist = t.cloneNode(false);
+          teilBild(geist, +t.dataset.nr);
+          geist.className = "puzzle-teil geist";
+          geist.style.width = platz.width + "px";
+          geist.style.height = platz.height + "px";
+          document.body.appendChild(geist);
+          t.classList.add("weg");
+        }
+        geist.style.left = e.clientX - parseFloat(geist.style.width) / 2 + "px";
+        geist.style.top = e.clientY - parseFloat(geist.style.height) / 2 + "px";
+        var el = document.elementFromPoint(e.clientX, e.clientY);
+        var p = el && el.closest(".puzzle-platz");
+        if (p && p.firstChild) p = null;
+        if (p !== ueber) {
+          if (ueber) ueber.classList.remove("ueber");
+          ueber = p;
+          if (ueber) ueber.classList.add("ueber");
+        }
+      });
+
+      function ende(e, abbruch) {
+        if (!start) return;
+        start = null;
+        if (geist) {
+          geist.remove();
+          geist = null;
+          t.classList.remove("weg");
+          var ziel = ueber;
+          if (ueber) ueber.classList.remove("ueber");
+          ueber = null;
+          if (!abbruch && ziel) versuchen(t, ziel);
+        } else if (!abbruch) {
+          waehlen(t);
+        }
+      }
+      t.addEventListener("pointerup", function (e) { ende(e, false); });
+      t.addEventListener("pointercancel", function (e) { ende(e, true); });
+    }
+  })();
+</script>
 </body>
 </html>

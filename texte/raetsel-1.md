@@ -1,10 +1,12 @@
 # titel
-Hinweis 1
+Rätsel 1 – Wer sind wir?
 
 # frage
-Juhu, ihr habt meinen ersten QR-Code gefunden und gescannt! **Genau so** funktioniert unsere Suche: Bei jedem Hinweis wartet ein QR-Code auf euch. Ihr scannt ihn, löst mein Rätsel – und dann verrate ich euch, wo es weitergeht.
+Damit ihr wisst, wonach ihr sucht: **Das sind wir!** Zwei Königspinguine, die hier aufgewachsen sind.
 
-Dieses Mal bekommt ihr den Hinweis geschenkt:
+Bitte **puzzelt uns zusammen**, damit ihr uns erkennt, wenn ihr uns gefunden habt.
+
+(Zieht die Teile an die richtige Stelle – oder tippt erst ein Teil und dann den Platz an.)
 
 # loesung
-Geht zu dem Ort, an dem man **viel über mich nachlesen** kann.
+Da sind wir! Und jetzt geht zu dem Ort, an dem man **viel über mich nachlesen** kann.

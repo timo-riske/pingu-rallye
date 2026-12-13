@@ -4,7 +4,7 @@
  *
  * Wichtig: Kommt eine neue Datei dazu, hier in DATEIEN eintragen und VERSION erhöhen.
  */
-var VERSION = "pingu-rallye-v2";
+var VERSION = "pingu-rallye-v3";
 
 var DATEIEN = [
   "./",
@@ -16,6 +16,7 @@ var DATEIEN = [
   "assets/img/koenigspinguin.webp",
   "assets/img/brillenpinguin.webp",
   "assets/img/zwergpinguin.webp",
+  "assets/img/puzzle.webp",
   "r/schneeflocke/",
   "r/eiszapfen/",
   "r/eisscholle/",
