@@ -9,4 +9,4 @@ Bitte **puzzelt uns zusammen**, damit ihr uns erkennt, wenn ihr uns gefunden hab
 (Zieht die Teile an die richtige Stelle – oder tippt erst ein Teil und dann den Platz an.)
 
 # loesung
-Da sind wir! Und jetzt geht zu dem Ort, an dem man **viel über mich nachlesen** kann.
+Da sind wir! Und jetzt geht zu dem Ort, an dem man **viel über uns nachlesen** kann.
