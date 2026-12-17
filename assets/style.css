@@ -589,6 +589,24 @@ main {
   pointer-events: stroke;
   cursor: pointer;
 }
+.weltkarte .kompass { pointer-events: none; }
+.weltkarte .kompass-ring {
+  fill: rgba(255, 255, 255, 0.35);
+  stroke: var(--tinte);
+  stroke-width: 1.5;
+}
+.weltkarte .kompass-hell { fill: #ffffff; stroke: var(--tinte); stroke-width: 1; stroke-linejoin: round; }
+.weltkarte .kompass-dunkel { fill: var(--tinte); stroke: var(--tinte); stroke-width: 1; stroke-linejoin: round; }
+.weltkarte .kompass-hell.kompass-nord { fill: #ff8a95; }
+.weltkarte .kompass-dunkel.kompass-nord { fill: var(--rot); }
+.weltkarte .kompass-text {
+  fill: var(--tinte);
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 800;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
 .weltkarte .land.markiert.gewaehlt {
   fill: var(--licht);
   stroke: #8a5a00;

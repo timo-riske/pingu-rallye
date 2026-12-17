@@ -9,10 +9,15 @@ import math
 import sys
 from pathlib import Path
 
+from kompass import kompass_svg
+
 # Länder, die auf der Karte markiert (anklickbar) sind
 MARKIERT = {"ZA", "AQ", "AR", "NZ", "DE", "NO", "CA", "CN"}
 
 BREITE = 1000.0
+
+# Kompassrose im Südpazifik (Mittelpunkt x, y und Radius im SVG-Koordinatensystem)
+KOMPASS = (110, 370, 50)
 
 
 def projiziere(lon, lat):
@@ -56,6 +61,7 @@ def main(quelle):
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {BREITE:.0f} {hoehe:.0f}" '
         f'class="weltkarte" role="img" aria-label="Weltkarte">\n'
         + "\n".join(p for _, p in pfade)
+        + "\n" + kompass_svg(*KOMPASS)
         + "\n</svg>\n"
     )
     ziel = Path(__file__).resolve().parent.parent / "assets" / "img" / "weltkarte.svg"
