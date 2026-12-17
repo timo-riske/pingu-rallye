@@ -2,7 +2,7 @@
 Rätsel 3 – Meine Familie
 
 # frage
-Das hier sind meine Verwandten! Kennt ihr sie?
+Das hier sind unsere Verwandten! Kennt ihr sie?
 
 **Zieht jedes Bild auf den richtigen Namen.** (Ihr könnt auch erst ein Bild antippen und dann den Namen.)
 

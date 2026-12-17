@@ -14,6 +14,6 @@ Rätsel 7 – Das Pinguin-Ei
 Nein, das würde nicht gut gehen! Probiert es nochmal.
 
 # loesung
-Sehr gut! Dank eurer tollen Hilfe konnte ich den Weg wiederfinden und bin nun da, wo ihr eure Reise begonnen habt.
+Sehr gut! Dank eurer tollen Hilfe konnten wir den Weg wiederfinden und bin nun da, wo ihr eure Reise begonnen habt.
 
 **Begebt euch dorthin zurück – dort wartet eine Überraschung auf euch!**
