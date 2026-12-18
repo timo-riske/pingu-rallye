@@ -31,7 +31,7 @@
 <script src="../../assets/rallye.js"></script>
 <script>
   (function () {
-    // Richtige Länder (ISO-Kürzel). Markiert sind außerdem: DE, NO, CA, CN (siehe tools/build_map.py)
+    // Richtige Länder (ISO-Kürzel). Markiert sind außerdem: DE, NO, CA, CN (siehe tools/laender.py)
     var RICHTIG = ["ZA", "AQ", "AR", "NZ"];
 
     var rahmen = document.getElementById("karte");
@@ -57,11 +57,13 @@
         });
         karte.addEventListener("click", function (e) {
           var land = e.target.getAttribute("data-land");
-          if (!land || Rallye.istGeloest) return;
+          if (!land || !e.target.matches(".markiert, .treffer") || Rallye.istGeloest) return;
           auswahl[land] = !auswahl[land];
           karte.querySelectorAll('.markiert[data-land="' + land + '"]').forEach(function (p) {
             p.classList.toggle("gewaehlt", auswahl[land]);
           });
+          // Namensschild mit Pfeil zeigen, solange das Land ausgewählt ist
+          karte.querySelector('.schild[data-land="' + land + '"]').classList.toggle("sichtbar", auswahl[land]);
           knopf.classList.toggle("aus", !stimmt());
           if (stimmt()) document.querySelector(".falsch").hidden = true;
         });
@@ -70,6 +72,8 @@
     knopf.addEventListener("click", function () {
       if (stimmt()) {
         knopf.hidden = true;
+        // weitere Pinguin-Länder grün einfärben und beschriften
+        rahmen.querySelector("svg").classList.add("geloest");
         Rallye.geloest();
       } else {
         Rallye.falsch();

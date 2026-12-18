@@ -9,10 +9,9 @@ import math
 import sys
 from pathlib import Path
 
+from beschriftung import schild_svg
 from kompass import kompass_svg
-
-# Länder, die auf der Karte markiert (anklickbar) sind
-MARKIERT = {"ZA", "AQ", "AR", "NZ", "DE", "NO", "CA", "CN"}
+from laender import MARKIERT, ZUSATZ
 
 BREITE = 1000.0
 
@@ -30,44 +29,65 @@ def projiziere(lon, lat):
     return x, y
 
 
+XMAX, _ = projiziere(180, 0)
+_, YMAX = projiziere(0, 90)
+SKALA = BREITE / (2 * XMAX)
+HOEHE = 2 * YMAX * SKALA
+
+
+def punkt(lon, lat):
+    """Längen-/Breitengrad -> SVG-Koordinaten."""
+    x, y = projiziere(lon, lat)
+    return (x + XMAX) * SKALA, (YMAX - y) * SKALA
+
+
+def land_klasse(code):
+    if code in MARKIERT:
+        return "land markiert"
+    if code in ZUSATZ:
+        return "land zusatz"
+    return "land"
+
+
+def land_pfad(feature):
+    """Liefert (Zeichenreihenfolge, <path>) für ein Land."""
+    code = feature["properties"]["ISO_A2_EH"]
+    geo = feature["geometry"]
+    polys = geo["coordinates"] if geo["type"] == "MultiPolygon" else [geo["coordinates"]]
+    d = []
+    for poly in polys:
+        for ring in poly:
+            pts = [punkt(lon, lat) for lon, lat in ring]
+            d.append("M" + "L".join(f"{x:.1f},{y:.1f}" for x, y in pts) + "Z")
+    attrs = f' data-land="{code}"' if code in MARKIERT or code in ZUSATZ else ""
+    # markierte Länder zuletzt zeichnen, damit sie oben liegen
+    return code in MARKIERT, f'<path class="{land_klasse(code)}"{attrs} d="{"".join(d)}"/>'
+
+
+def schilder():
+    gruppen = [("markiert", MARKIERT), ("zusatz", ZUSATZ)]
+    return [
+        schild_svg(code, name, punkt(*spitze), versatz, gruppe)
+        for gruppe, laender in gruppen
+        for code, (name, spitze, versatz) in laender.items()
+    ]
+
+
 def main(quelle):
     daten = json.loads(Path(quelle).read_text(encoding="utf-8"))
-    xmax, _ = projiziere(180, 0)
-    _, ymax = projiziere(0, 90)
-    skala = BREITE / (2 * xmax)
-    hoehe = 2 * ymax * skala
-
-    def punkt(lon, lat):
-        x, y = projiziere(lon, lat)
-        return (x + xmax) * skala, (ymax - y) * skala
-
-    pfade = []
-    for f in daten["features"]:
-        code = f["properties"]["ISO_A2_EH"]
-        geo = f["geometry"]
-        polys = geo["coordinates"] if geo["type"] == "MultiPolygon" else [geo["coordinates"]]
-        d = []
-        for poly in polys:
-            for ring in poly:
-                pts = [punkt(lon, lat) for lon, lat in ring]
-                d.append("M" + "L".join(f"{x:.1f},{y:.1f}" for x, y in pts) + "Z")
-        cls = "land markiert" if code in MARKIERT else "land"
-        attrs = f' data-land="{code}"' if code in MARKIERT else ""
-        pfade.append((code in MARKIERT, f'<path class="{cls}"{attrs} d="{"".join(d)}"/>'))
-
-    # markierte Länder zuletzt zeichnen, damit sie oben liegen
-    pfade.sort(key=lambda t: t[0])
+    pfade = sorted((land_pfad(f) for f in daten["features"]), key=lambda t: t[0])
     svg = (
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {BREITE:.0f} {hoehe:.0f}" '
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {BREITE:.0f} {HOEHE:.0f}" '
         f'class="weltkarte" role="img" aria-label="Weltkarte">\n'
         + "\n".join(p for _, p in pfade)
         + "\n" + kompass_svg(*KOMPASS)
+        + '\n<g class="schilder" aria-hidden="true">\n' + "\n".join(schilder()) + "\n</g>"
         + "\n</svg>\n"
     )
     ziel = Path(__file__).resolve().parent.parent / "assets" / "img" / "weltkarte.svg"
     ziel.parent.mkdir(parents=True, exist_ok=True)
     ziel.write_text(svg, encoding="utf-8")
-    print(f"{ziel}  ({len(svg) // 1024} KB, {BREITE:.0f}x{hoehe:.0f})")
+    print(f"{ziel}  ({len(svg) // 1024} KB, {BREITE:.0f}x{HOEHE:.0f})")
 
 
 if __name__ == "__main__":

@@ -613,6 +613,31 @@ main {
   stroke-width: 2.2;
   animation: none;
 }
+/* weitere Pinguin-Länder, erst nach der Lösung sichtbar */
+.weltkarte.geloest .land.zusatz {
+  fill: var(--gruen);
+  stroke: #1d6e42;
+  stroke-width: 1.5;
+}
+
+/* Namensschilder mit Pfeil */
+.weltkarte .schild { display: none; pointer-events: none; }
+.weltkarte .schild.sichtbar,
+.weltkarte.geloest .schild-zusatz { display: inline; }
+.weltkarte .schild-linie { stroke: var(--tinte); stroke-width: 2; }
+.weltkarte .schild-spitze { fill: var(--tinte); }
+.weltkarte .schild-kasten { fill: #ffffff; stroke: var(--tinte); stroke-width: 1.5; }
+.weltkarte .schild-zusatz .schild-kasten { fill: #d4f5e2; stroke: #1d6e42; }
+.weltkarte .schild-zusatz .schild-linie { stroke: #1d6e42; }
+.weltkarte .schild-zusatz .schild-spitze { fill: #1d6e42; }
+.weltkarte .schild-text {
+  fill: var(--tinte);
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 800;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
 @keyframes leuchten {
   0%, 100% { fill: #ffffff; }
   50% { fill: #ffb3c1; }

@@ -4,7 +4,7 @@
  *
  * Wichtig: Kommt eine neue Datei dazu, hier in DATEIEN eintragen und VERSION erhöhen.
  */
-var VERSION = "pingu-rallye-v3";
+var VERSION = "pingu-rallye-v4";
 
 var DATEIEN = [
   "./",
