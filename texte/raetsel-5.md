@@ -16,4 +16,4 @@ Nein, das ist es nicht! Probiert eine andere Antwort.
 # loesung
 Richtig! Eisbären leben ganz im Norden, wir Pinguine im Süden – wir treffen uns nie.
 
-Ich habe gerade vergessen, welche Himmelsrichtung das ist, aber ihr müsst an dieser Kreuzung **rechts abbiegen**.
+Ich habe gerade vergessen, welche Himmelsrichtung das ist, aber ihr müsst an dieser Kreuzung **rechts abbiegen**. Bei der nächsten Bank findet ihr einen weiteren Hinweis.

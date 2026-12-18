@@ -15,4 +15,4 @@ Norden
 Hmm, dort gibt es Pinguine! Schaut nochmal genau hin.
 
 # loesung
-Ja! In diese Richtung müssen wir jetzt weiterlaufen, bis wir wieder in **Dienheim** sind. Am **Ortsschild** findet ihr noch einen Hinweis.
+Ja! In diese Richtung müssen wir jetzt weiterlaufen, bis wir wieder in **Dienheim** sind. Am Ortseingang findet ihr noch einen Hinweis.
